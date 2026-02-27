@@ -1,0 +1,12 @@
+debug/baseworker.o
+debug/fileworker.o
+debug/linksql.o
+debug/main.o
+debug/mainwindow.o
+debug/msgworker.o
+debug/mytcpserver.o
+debug/moc_fileworker.o
+debug/moc_linksql.o
+debug/moc_mainwindow.o
+debug/moc_msgworker.o
+debug/moc_mytcpserver.o
