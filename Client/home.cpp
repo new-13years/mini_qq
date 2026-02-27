@@ -1305,7 +1305,8 @@ void Home::on_pushButton_moments_clicked()
     if(!momentsWidget){
         momentsWidget = new MomentsWidget(this);
         momentsWidget->setUserId(this->id);
-        momentsWidget->setWindowFlags(Qt::Window);
+        // 不要在这里设置窗口标志，让MomentsWidget自己的setupUI处理
+        // momentsWidget已经在构造函数中设置了Qt::FramelessWindowHint
         momentsWidget->resize(800, 600);
         
         // 连接MomentsWidget的信号到Home的信号（转发给SendData）

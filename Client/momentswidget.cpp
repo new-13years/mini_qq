@@ -41,21 +41,22 @@ MomentsWidget::~MomentsWidget()
  */
 void MomentsWidget::setupUI()
 {
-    // 设置窗口样式，与主窗口保持一致
-    this->setWindowFlags(Qt::FramelessWindowHint);
+    // 设置窗口样式，与主窗口(Home)保持完全一致
+    // 使用 Qt::Window 使其成为独立窗口，但保持无边框
+    this->setWindowFlags(Qt::Window | Qt::FramelessWindowHint);
     this->setAttribute(Qt::WA_TranslucentBackground);
     
-    // 创建主容器
+    // 创建主容器 - 使用与Home相同的透明背景
     QWidget *mainContainer = new QWidget(this);
     mainContainer->setObjectName("mainContainer");
     mainContainer->setStyleSheet(
         "#mainContainer {"
-        "background-color: rgba(255, 255, 255, 255);"
+        "background-color: rgba(255, 255, 255, 0);"  // 透明背景，与Home一致
         "border-radius: 15px;"
         "}"
     );
     
-    // 添加阴影效果
+    // 添加阴影效果 - 与Home完全相同的参数
     QGraphicsDropShadowEffect *shadow = new QGraphicsDropShadowEffect(this);
     shadow->setOffset(0, 0);
     shadow->setColor(QColor("#444444"));
@@ -71,8 +72,22 @@ void MomentsWidget::setupUI()
     mainLayout->setContentsMargins(0, 0, 0, 0);
     mainLayout->setSpacing(0);
     
-    // 标题栏
-    QWidget *titleBar = new QWidget(mainContainer);
+    // 创建内容容器 - 白色背景
+    QWidget *contentContainer = new QWidget(mainContainer);
+    contentContainer->setObjectName("contentContainer");
+    contentContainer->setStyleSheet(
+        "#contentContainer {"
+        "background-color: rgba(255, 255, 255, 255);"  // 白色背景
+        "border-radius: 15px;"
+        "}"
+    );
+    
+    QVBoxLayout *contentLayout = new QVBoxLayout(contentContainer);
+    contentLayout->setContentsMargins(0, 0, 0, 0);
+    contentLayout->setSpacing(0);
+    
+    // 标题栏 - 与Home的widget_8样式一致
+    QWidget *titleBar = new QWidget(contentContainer);
     titleBar->setFixedHeight(50);
     titleBar->setStyleSheet(
         "QWidget {"
@@ -95,7 +110,7 @@ void MomentsWidget::setupUI()
         "}"
     );
     
-    // 关闭按钮
+    // 关闭按钮 - 与Home的关闭按钮样式一致
     QPushButton *closeBtn = new QPushButton("×", titleBar);
     closeBtn->setFixedSize(30, 30);
     closeBtn->setStyleSheet(
@@ -118,7 +133,7 @@ void MomentsWidget::setupUI()
     titleLayout->addWidget(closeBtn);
     
     // 顶部按钮区域
-    QWidget *topWidget = new QWidget(mainContainer);
+    QWidget *topWidget = new QWidget(contentContainer);
     topWidget->setStyleSheet("background-color: white;");
     QHBoxLayout *topLayout = new QHBoxLayout(topWidget);
     topLayout->setContentsMargins(15, 15, 15, 15);
@@ -172,19 +187,21 @@ void MomentsWidget::setupUI()
     connect(refreshButton, &QPushButton::clicked, this, &MomentsWidget::on_refreshButton_clicked);
     
     // 分隔线
-    QFrame *line = new QFrame(mainContainer);
+    QFrame *line = new QFrame(contentContainer);
     line->setFrameShape(QFrame::HLine);
     line->setFrameShadow(QFrame::Sunken);
     line->setStyleSheet("background-color: #e0e0e0;");
     line->setFixedHeight(1);
     
     // 动态列表
-    momentListWidget = new QListWidget(mainContainer);
+    momentListWidget = new QListWidget(contentContainer);
     momentListWidget->setStyleSheet(
         "QListWidget {"
         "border: none;"
         "background-color: #f5f5f5;"
         "outline: none;"
+        "border-bottom-left-radius: 15px;"
+        "border-bottom-right-radius: 15px;"
         "}"
         "QListWidget::item {"
         "background-color: white;"
@@ -219,10 +236,14 @@ void MomentsWidget::setupUI()
     momentListWidget->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
     momentListWidget->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     
-    mainLayout->addWidget(titleBar);
-    mainLayout->addWidget(topWidget);
-    mainLayout->addWidget(line);
-    mainLayout->addWidget(momentListWidget);
+    // 将所有组件添加到contentContainer
+    contentLayout->addWidget(titleBar);
+    contentLayout->addWidget(topWidget);
+    contentLayout->addWidget(line);
+    contentLayout->addWidget(momentListWidget);
+    
+    // 将contentContainer添加到mainContainer
+    mainLayout->addWidget(contentContainer);
     
     setLayout(containerLayout);
     
