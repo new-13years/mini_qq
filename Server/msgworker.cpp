@@ -604,6 +604,177 @@ void MsgWorker::managejson(QByteArray data, QTcpSocket *msgtcp)
             }
         });
         sql.selectgroupmembers(groupchatid);
+    }else if(type=="publishMoment"){
+        // 发布动态
+        int userId = request["userId"].toInt();
+        QString content = request["content"].toString();
+        int imageCount = request["imageCount"].toInt();
+        
+        LinkSQL sql;
+        int momentId = sql.insertMoment(userId, content, imageCount);
+        
+        QJsonObject json;
+        json["type"] = "publishMomentResult";
+        json["success"] = (momentId > 0);
+        json["momentId"] = momentId;
+        
+        QJsonDocument doc(json);
+        QByteArray m_data = doc.toJson(QJsonDocument::Compact);
+        qint64 len = qToBigEndian<qint64>(m_data.size());
+        QByteArray newdata(reinterpret_cast<const char*>(&len), sizeof(len));
+        newdata.append(m_data);
+        this->otherthreadsendmsg(newdata);
+    }else if(type=="getMomentList"){
+        // 获取动态列表
+        int userId = request["userId"].toInt();
+        int page = request["page"].toInt();
+        int pageSize = request["pageSize"].toInt();
+        bool friendsOnly = request["friendsOnly"].toBool();
+        
+        LinkSQL *sql = new LinkSQL(this);
+        connect(sql, &LinkSQL::momentData, this, [=](int momentId, int authorId, QString username, 
+                QString userIcon, QString content, int imageCount, int likeCount, 
+                int commentCount, QString createdAt, bool isLiked){
+            QJsonObject json;
+            json["type"] = "momentData";
+            json["momentId"] = momentId;
+            json["userId"] = authorId;
+            json["username"] = username;
+            json["userIcon"] = userIcon;
+            json["content"] = content;
+            json["imageCount"] = imageCount;
+            json["likeCount"] = likeCount;
+            json["commentCount"] = commentCount;
+            json["createdAt"] = createdAt;
+            json["isLiked"] = isLiked;
+            
+            QJsonDocument doc(json);
+            QByteArray m_data = doc.toJson(QJsonDocument::Compact);
+            qint64 len = qToBigEndian<qint64>(m_data.size());
+            QByteArray newdata(reinterpret_cast<const char*>(&len), sizeof(len));
+            newdata.append(m_data);
+            this->otherthreadsendmsg(newdata);
+        });
+        
+        if(friendsOnly){
+            sql->getFriendMoments(userId, page, pageSize);
+        }else{
+            sql->getMomentList(userId, page, pageSize);
+        }
+    }else if(type=="likeMoment"){
+        // 点赞/取消点赞
+        int momentId = request["momentId"].toInt();
+        int userId = request["userId"].toInt();
+        QString action = request["action"].toString();
+        
+        LinkSQL sql;
+        bool success = false;
+        if(action == "like"){
+            success = sql.likeMoment(momentId, userId);
+        }else if(action == "unlike"){
+            success = sql.unlikeMoment(momentId, userId);
+        }
+        
+        QJsonObject json;
+        json["type"] = "likeMomentResult";
+        json["success"] = success;
+        json["momentId"] = momentId;
+        json["likeCount"] = sql.getLikeCount(momentId);
+        json["isLiked"] = sql.isLiked(momentId, userId);
+        
+        QJsonDocument doc(json);
+        QByteArray m_data = doc.toJson(QJsonDocument::Compact);
+        qint64 len = qToBigEndian<qint64>(m_data.size());
+        QByteArray newdata(reinterpret_cast<const char*>(&len), sizeof(len));
+        newdata.append(m_data);
+        this->otherthreadsendmsg(newdata);
+    }else if(type=="commentMoment"){
+        // 评论动态
+        int momentId = request["momentId"].toInt();
+        int userId = request["userId"].toInt();
+        QString content = request["content"].toString();
+        int replyToUserId = request["replyToUserId"].toInt();
+        
+        LinkSQL sql;
+        int commentId = sql.insertComment(momentId, userId, content, replyToUserId);
+        
+        QJsonObject json;
+        json["type"] = "commentMomentResult";
+        json["success"] = (commentId > 0);
+        json["commentId"] = commentId;
+        json["momentId"] = momentId;
+        
+        QJsonDocument doc(json);
+        QByteArray m_data = doc.toJson(QJsonDocument::Compact);
+        qint64 len = qToBigEndian<qint64>(m_data.size());
+        QByteArray newdata(reinterpret_cast<const char*>(&len), sizeof(len));
+        newdata.append(m_data);
+        this->otherthreadsendmsg(newdata);
+    }else if(type=="deleteMoment"){
+        // 删除动态
+        int momentId = request["momentId"].toInt();
+        int userId = request["userId"].toInt();
+        
+        LinkSQL sql;
+        bool success = sql.deleteMoment(momentId, userId);
+        
+        QJsonObject json;
+        json["type"] = "deleteMomentResult";
+        json["success"] = success;
+        json["momentId"] = momentId;
+        
+        QJsonDocument doc(json);
+        QByteArray m_data = doc.toJson(QJsonDocument::Compact);
+        qint64 len = qToBigEndian<qint64>(m_data.size());
+        QByteArray newdata(reinterpret_cast<const char*>(&len), sizeof(len));
+        newdata.append(m_data);
+        this->otherthreadsendmsg(newdata);
+    }else if(type=="getComments"){
+        // 获取评论列表
+        int momentId = request["momentId"].toInt();
+        
+        LinkSQL *sql = new LinkSQL(this);
+        connect(sql, &LinkSQL::commentData, this, [=](int commentId, int userId, QString username,
+                QString content, int replyToUserId, QString replyToUsername, QString createdAt){
+            QJsonObject json;
+            json["type"] = "commentData";
+            json["commentId"] = commentId;
+            json["userId"] = userId;
+            json["username"] = username;
+            json["content"] = content;
+            json["replyToUserId"] = replyToUserId;
+            json["replyToUsername"] = replyToUsername;
+            json["createdAt"] = createdAt;
+            
+            QJsonDocument doc(json);
+            QByteArray m_data = doc.toJson(QJsonDocument::Compact);
+            qint64 len = qToBigEndian<qint64>(m_data.size());
+            QByteArray newdata(reinterpret_cast<const char*>(&len), sizeof(len));
+            newdata.append(m_data);
+            this->otherthreadsendmsg(newdata);
+        });
+        
+        sql->getComments(momentId);
+    }else if(type=="deleteComment"){
+        // 删除评论
+        int commentId = request["commentId"].toInt();
+        int userId = request["userId"].toInt();
+        int momentId = request["momentId"].toInt();
+        
+        LinkSQL sql;
+        bool success = sql.deleteComment(commentId, userId, momentId);
+        
+        QJsonObject json;
+        json["type"] = "deleteCommentResult";
+        json["success"] = success;
+        json["commentId"] = commentId;
+        
+        QJsonDocument doc(json);
+        QByteArray m_data = doc.toJson(QJsonDocument::Compact);
+        qint64 len = qToBigEndian<qint64>(m_data.size());
+        QByteArray newdata(reinterpret_cast<const char*>(&len), sizeof(len));
+        newdata.append(m_data);
+        this->otherthreadsendmsg(newdata);
     }else if(type=="close"){
         qDebug()<<"清理内存"<<'\n';
         QString mark=request["mark"].toString();

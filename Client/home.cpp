@@ -14,6 +14,7 @@
 #include<QScrollBar>
 #include "addgroup.h"
 #include "showgroupmember.h"
+#include "senddata.h"
 
 
 
@@ -175,6 +176,11 @@ void Home::on_logonsuccseeicon(QByteArray data)
     painter.setPen(Qt::NoPen);
     painter.drawEllipse(0, 0, ui->pushButton->width(), ui->pushButton->height());
     ui->pushButton->setIcon(circularPixmap);
+}
+
+void Home::setSendDataPtr(QObject* senddata)
+{
+    sendDataPtr = senddata;
 }
 
 
@@ -1292,4 +1298,53 @@ void Home::on_addnewmember()
             addgroup->additem(listfrienditem->getpixmap(),listfrienditem->getname(),listfrienditem->getid(),0);
         }
     }
+}
+
+void Home::on_pushButton_moments_clicked()
+{
+    if(!momentsWidget){
+        momentsWidget = new MomentsWidget(this);
+        momentsWidget->setUserId(this->id);
+        momentsWidget->setWindowFlags(Qt::Window);
+        momentsWidget->resize(800, 600);
+        
+        // 连接MomentsWidget的信号到Home的信号（转发给SendData）
+        // 这些连接只在创建时建立一次
+        connect(momentsWidget, &MomentsWidget::publishMoment, 
+                this, &Home::publishMoment);
+        connect(momentsWidget, &MomentsWidget::getMomentList, 
+                this, &Home::getMomentList);
+        connect(momentsWidget, &MomentsWidget::likeMoment, 
+                this, &Home::likeMoment);
+        connect(momentsWidget, &MomentsWidget::commentMoment, 
+                this, &Home::commentMoment);
+        connect(momentsWidget, &MomentsWidget::deleteMoment, 
+                this, &Home::deleteMoment);
+        connect(momentsWidget, &MomentsWidget::getComments, 
+                this, &Home::getComments);
+        
+        // 如果已经有 SendData 指针，建立反向连接
+        // 这些连接也只在创建时建立一次
+        if(sendDataPtr){
+            SendData* sd = qobject_cast<SendData*>(sendDataPtr);
+            if(sd){
+                connect(sd, &SendData::publishMomentResult, 
+                        momentsWidget, &MomentsWidget::on_publishMomentResult);
+                connect(sd, &SendData::momentData, 
+                        momentsWidget, &MomentsWidget::on_momentData);
+                connect(sd, &SendData::likeMomentResult, 
+                        momentsWidget, &MomentsWidget::on_likeMomentResult);
+                connect(sd, &SendData::deleteMomentResult, 
+                        momentsWidget, &MomentsWidget::on_deleteMomentResult);
+                connect(sd, &SendData::commentData, 
+                        momentsWidget, &MomentsWidget::on_commentData);
+            }
+        }
+    }
+    
+    // 显示窗口并加载数据
+    momentsWidget->show();
+    momentsWidget->raise();
+    momentsWidget->activateWindow();
+    momentsWidget->loadMoments();
 }

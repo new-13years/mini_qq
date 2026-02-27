@@ -14,6 +14,7 @@
 #include "chatplaintext.h"
 #include "mysendfile.h"
 #include "friendsendfile.h"
+#include "momentswidget.h"
 
 
 namespace Ui {
@@ -55,6 +56,8 @@ private:
     int curfriendid;
     MySendfile *sendingfile=NULL;
     FriendSendfile *receivingfile=NULL;
+    MomentsWidget *momentsWidget=NULL;
+    QObject *sendDataPtr=NULL; // 保存 SendData 指针用于连接信号
 
     QHash<QString, QString>EMOJI_MAP = {
         {"😎", ":/icon/35.png"},
@@ -77,6 +80,7 @@ private:
 public slots:
     void on_logonsuccsee(int m_id,QString m_name);
     void on_logonsuccseeicon(QByteArray data);
+    void setSendDataPtr(QObject* senddata); // 设置 SendData 指针
     void friendwidgetadd(int id,QString name,QPixmap pix);
     void on_isnullid();
     void selectlistadd(int id, QString name, QPixmap pixmap);
@@ -117,6 +121,8 @@ private slots:
     void on_pushButton_7_clicked();
 
     void on_addnewmember();
+    
+    void on_pushButton_moments_clicked();
 
 private:
     Ui::Home *ui;
@@ -136,6 +142,14 @@ public:signals:
     void sendmsgtogroupchat(int groupchatid,QString msg,int id);
     void sendpixtogroupchat(int groupchatid,QString path,int senderid);
     void sendfiletogroup(int groupid,QString path,int senderid);
+    
+    // 朋友圈相关信号
+    void publishMoment(int userId, QString content, int imageCount);
+    void getMomentList(int userId, int page, int pageSize, bool friendsOnly);
+    void likeMoment(int momentId, int userId, QString action);
+    void commentMoment(int momentId, int userId, QString content, int replyToUserId);
+    void deleteMoment(int momentId, int userId);
+    void getComments(int momentId);
 };
 
 #endif // HOME_H

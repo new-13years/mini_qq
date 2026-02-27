@@ -10,6 +10,8 @@ debug/home.o
 debug/isfriend.o
 debug/main.o
 debug/mainwindow.o
+debug/momentitem.o
+debug/momentswidget.o
 debug/mybase.o
 debug/myinformation.o
 debug/mysendfile.o
@@ -30,6 +32,8 @@ debug/moc_friendsendfile.o
 debug/moc_home.o
 debug/moc_isfriend.o
 debug/moc_mainwindow.o
+debug/moc_momentitem.o
+debug/moc_momentswidget.o
 debug/moc_mybase.o
 debug/moc_myinformation.o
 debug/moc_mysendfile.o

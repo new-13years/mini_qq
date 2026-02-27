@@ -47,6 +47,8 @@ public:
     QSpacerItem *horizontalSpacer_4;
     QPushButton *pushButton_5;
     QSpacerItem *horizontalSpacer_5;
+    QHBoxLayout *horizontalLayout;
+    QPushButton *pushButton_moments;
     QSpacerItem *verticalSpacer;
     QSplitter *splitter;
     QWidget *widget_3;
@@ -188,6 +190,18 @@ public:
 
 
         verticalLayout->addLayout(horizontalLayout_5);
+
+        horizontalLayout = new QHBoxLayout();
+        horizontalLayout->setObjectName("horizontalLayout");
+
+        verticalLayout->addLayout(horizontalLayout);
+
+        pushButton_moments = new QPushButton(widget);
+        pushButton_moments->setObjectName("pushButton_moments");
+        pushButton_moments->setMinimumSize(QSize(50, 50));
+        pushButton_moments->setMaximumSize(QSize(50, 50));
+
+        verticalLayout->addWidget(pushButton_moments);
 
         verticalSpacer = new QSpacerItem(20, 40, QSizePolicy::Minimum, QSizePolicy::Expanding);
 
@@ -355,6 +369,7 @@ public:
         pushButton->setText(QString());
         pushButton_6->setText(QString());
         pushButton_5->setText(QString());
+        pushButton_moments->setText(QCoreApplication::translate("Home", "\350\257\264\350\257\264", nullptr));
         lineEdit->setPlaceholderText(QCoreApplication::translate("Home", "\346\220\234\347\264\242", nullptr));
         pushButton_7->setText(QCoreApplication::translate("Home", "\345\210\233\345\273\272\347\276\244\350\201\212", nullptr));
         pushButton_3->setText(QString());

@@ -356,3 +356,130 @@ void Sendfiletogroup::mysetid(int m_id)
 
 Sendfiletogroup::~Sendfiletogroup()
 {}
+
+// 朋友圈相关实现
+
+PublishMomentResult::PublishMomentResult(QString mark, QObject *parent):MyBase(mark,parent)
+{}
+
+void PublishMomentResult::manage(const QJsonObject &json, QString type)
+{
+    Q_UNUSED(type)
+    bool success = json["success"].toBool();
+    int momentId = json["momentId"].toInt();
+    emit publishMomentResult(success, momentId);
+}
+
+void PublishMomentResult::mysetid(int m_id)
+{Q_UNUSED(m_id)}
+
+PublishMomentResult::~PublishMomentResult()
+{}
+
+MomentData::MomentData(QString mark, QObject *parent):MyBase(mark,parent)
+{}
+
+void MomentData::manage(const QJsonObject &json, QString type)
+{
+    Q_UNUSED(type)
+    int momentId = json["momentId"].toInt();
+    int userId = json["userId"].toInt();
+    QString username = json["username"].toString();
+    QString userIcon = json["userIcon"].toString();
+    QString content = json["content"].toString();
+    int imageCount = json["imageCount"].toInt();
+    int likeCount = json["likeCount"].toInt();
+    int commentCount = json["commentCount"].toInt();
+    QString createdAt = json["createdAt"].toString();
+    bool isLiked = json["isLiked"].toBool();
+    
+    emit momentData(momentId, userId, username, userIcon, content, 
+                   imageCount, likeCount, commentCount, createdAt, isLiked);
+}
+
+void MomentData::mysetid(int m_id)
+{Q_UNUSED(m_id)}
+
+MomentData::~MomentData()
+{}
+
+LikeMomentResult::LikeMomentResult(QString mark, QObject *parent):MyBase(mark,parent)
+{}
+
+void LikeMomentResult::manage(const QJsonObject &json, QString type)
+{
+    Q_UNUSED(type)
+    bool success = json["success"].toBool();
+    int momentId = json["momentId"].toInt();
+    int likeCount = json["likeCount"].toInt();
+    bool isLiked = json["isLiked"].toBool();
+    
+    emit likeMomentResult(success, momentId, likeCount, isLiked);
+}
+
+void LikeMomentResult::mysetid(int m_id)
+{Q_UNUSED(m_id)}
+
+LikeMomentResult::~LikeMomentResult()
+{}
+
+DeleteMomentResult::DeleteMomentResult(QString mark, QObject *parent):MyBase(mark,parent)
+{}
+
+void DeleteMomentResult::manage(const QJsonObject &json, QString type)
+{
+    Q_UNUSED(type)
+    bool success = json["success"].toBool();
+    int momentId = json["momentId"].toInt();
+    
+    emit deleteMomentResult(success, momentId);
+}
+
+void DeleteMomentResult::mysetid(int m_id)
+{Q_UNUSED(m_id)}
+
+DeleteMomentResult::~DeleteMomentResult()
+{}
+
+CommentMomentResult::CommentMomentResult(QString mark, QObject *parent):MyBase(mark,parent)
+{}
+
+void CommentMomentResult::manage(const QJsonObject &json, QString type)
+{
+    Q_UNUSED(type)
+    bool success = json["success"].toBool();
+    int commentId = json["commentId"].toInt();
+    int momentId = json["momentId"].toInt();
+    
+    emit commentMomentResult(success, commentId, momentId);
+}
+
+void CommentMomentResult::mysetid(int m_id)
+{Q_UNUSED(m_id)}
+
+CommentMomentResult::~CommentMomentResult()
+{}
+
+CommentData::CommentData(QString mark, QObject *parent):MyBase(mark,parent)
+{}
+
+void CommentData::manage(const QJsonObject &json, QString type)
+{
+    Q_UNUSED(type)
+    int commentId = json["commentId"].toInt();
+    int userId = json["userId"].toInt();
+    QString username = json["username"].toString();
+    QString content = json["content"].toString();
+    int replyToUserId = json["replyToUserId"].toInt();
+    QString replyToUsername = json["replyToUsername"].toString();
+    QString createdAt = json["createdAt"].toString();
+    
+    emit commentData(commentId, userId, username, content, 
+                    replyToUserId, replyToUsername, createdAt);
+}
+
+void CommentData::mysetid(int m_id)
+{Q_UNUSED(m_id)}
+
+CommentData::~CommentData()
+{}

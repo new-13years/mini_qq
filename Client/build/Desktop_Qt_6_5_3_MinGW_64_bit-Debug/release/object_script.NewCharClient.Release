@@ -10,6 +10,8 @@ release/home.o
 release/isfriend.o
 release/main.o
 release/mainwindow.o
+release/momentitem.o
+release/momentswidget.o
 release/mybase.o
 release/myinformation.o
 release/mysendfile.o
@@ -30,6 +32,8 @@ release/moc_friendsendfile.o
 release/moc_home.o
 release/moc_isfriend.o
 release/moc_mainwindow.o
+release/moc_momentitem.o
+release/moc_momentswidget.o
 release/moc_mybase.o
 release/moc_myinformation.o
 release/moc_mysendfile.o

@@ -112,6 +112,37 @@ SendData::SendData(QObject *parent)
     connect(sendfiletogroup,&Sendfiletogroup::addfilequeuesignal,this,&SendData::addfilequeue);
     map->insert("sendfiletogroup",sendfiletogroup);
     mylist.append(sendfiletogroup);
+    
+    // 朋友圈相关消息处理类
+    PublishMomentResult* publishMomentResult=new PublishMomentResult(mark);
+    connect(publishMomentResult,&PublishMomentResult::publishMomentResult,this,&SendData::publishMomentResult);
+    map->insert("publishMomentResult",publishMomentResult);
+    mylist.append(publishMomentResult);
+    
+    MomentData* momentData=new MomentData(mark);
+    connect(momentData,&MomentData::momentData,this,&SendData::momentData);
+    map->insert("momentData",momentData);
+    mylist.append(momentData);
+    
+    LikeMomentResult* likeMomentResult=new LikeMomentResult(mark);
+    connect(likeMomentResult,&LikeMomentResult::likeMomentResult,this,&SendData::likeMomentResult);
+    map->insert("likeMomentResult",likeMomentResult);
+    mylist.append(likeMomentResult);
+    
+    DeleteMomentResult* deleteMomentResult=new DeleteMomentResult(mark);
+    connect(deleteMomentResult,&DeleteMomentResult::deleteMomentResult,this,&SendData::deleteMomentResult);
+    map->insert("deleteMomentResult",deleteMomentResult);
+    mylist.append(deleteMomentResult);
+    
+    CommentMomentResult* commentMomentResult=new CommentMomentResult(mark);
+    connect(commentMomentResult,&CommentMomentResult::commentMomentResult,this,&SendData::commentMomentResult);
+    map->insert("commentMomentResult",commentMomentResult);
+    mylist.append(commentMomentResult);
+    
+    CommentData* commentData=new CommentData(mark);
+    connect(commentData,&CommentData::commentData,this,&SendData::commentData);
+    map->insert("commentData",commentData);
+    mylist.append(commentData);
 }
 
 SendData::~SendData()
@@ -826,3 +857,82 @@ void SendData::on_sendfiletogroup(int groupid, QString path, int senderid)
     file.close();
 }
 
+
+// 朋友圈相关槽函数实现
+
+void SendData::on_publishMoment(int userId, QString content, int imageCount)
+{
+    QJsonObject json;
+    json["type"] = "publishMoment";
+    json["userId"] = userId;
+    json["content"] = content;
+    json["imageCount"] = imageCount;
+    
+    QJsonDocument doc(json);
+    QByteArray m_data = doc.toJson(QJsonDocument::Compact);
+    packingjson(m_data);
+}
+
+void SendData::on_getMomentList(int userId, int page, int pageSize, bool friendsOnly)
+{
+    QJsonObject json;
+    json["type"] = "getMomentList";
+    json["userId"] = userId;
+    json["page"] = page;
+    json["pageSize"] = pageSize;
+    json["friendsOnly"] = friendsOnly;
+    
+    QJsonDocument doc(json);
+    QByteArray m_data = doc.toJson(QJsonDocument::Compact);
+    packingjson(m_data);
+}
+
+void SendData::on_likeMoment(int momentId, int userId, QString action)
+{
+    QJsonObject json;
+    json["type"] = "likeMoment";
+    json["momentId"] = momentId;
+    json["userId"] = userId;
+    json["action"] = action;
+    
+    QJsonDocument doc(json);
+    QByteArray m_data = doc.toJson(QJsonDocument::Compact);
+    packingjson(m_data);
+}
+
+void SendData::on_commentMoment(int momentId, int userId, QString content, int replyToUserId)
+{
+    QJsonObject json;
+    json["type"] = "commentMoment";
+    json["momentId"] = momentId;
+    json["userId"] = userId;
+    json["content"] = content;
+    json["replyToUserId"] = replyToUserId;
+    
+    QJsonDocument doc(json);
+    QByteArray m_data = doc.toJson(QJsonDocument::Compact);
+    packingjson(m_data);
+}
+
+void SendData::on_deleteMoment(int momentId, int userId)
+{
+    QJsonObject json;
+    json["type"] = "deleteMoment";
+    json["momentId"] = momentId;
+    json["userId"] = userId;
+    
+    QJsonDocument doc(json);
+    QByteArray m_data = doc.toJson(QJsonDocument::Compact);
+    packingjson(m_data);
+}
+
+void SendData::on_getComments(int momentId)
+{
+    QJsonObject json;
+    json["type"] = "getComments";
+    json["momentId"] = momentId;
+    
+    QJsonDocument doc(json);
+    QByteArray m_data = doc.toJson(QJsonDocument::Compact);
+    packingjson(m_data);
+}

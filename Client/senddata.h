@@ -77,6 +77,14 @@ public slots:
     void on_sendmsgtogroupchat(int groupchatid,QString msg,int id);
     void on_sendpixtogroupchat(int groupchatid,QString path,int senderid);
     void on_sendfiletogroup(int groupid,QString path,int senderid);
+    
+    // 朋友圈相关槽函数
+    void on_publishMoment(int userId, QString content, int imageCount);
+    void on_getMomentList(int userId, int page, int pageSize, bool friendsOnly);
+    void on_likeMoment(int momentId, int userId, QString action);
+    void on_commentMoment(int momentId, int userId, QString content, int replyToUserId);
+    void on_deleteMoment(int momentId, int userId);
+    void on_getComments(int momentId);
 
 signals:
     void logonsuccsee(int id,QString name);
@@ -105,5 +113,16 @@ signals:
     void sendpixingroup(int groupchatid,int senderid,QByteArray data,int h,int w);
     void ingroupsendfile(int senderid,qint64 size,QString filename,QString suffix,int groupid);
     void runinit();
+    
+    // 朋友圈相关信号
+    void publishMomentResult(bool success, int momentId);
+    void momentData(int momentId, int userId, QString username, QString userIcon,
+                   QString content, int imageCount, int likeCount, int commentCount,
+                   QString createdAt, bool isLiked);
+    void likeMomentResult(bool success, int momentId, int likeCount, bool isLiked);
+    void deleteMomentResult(bool success, int momentId);
+    void commentMomentResult(bool success, int commentId, int momentId);
+    void commentData(int commentId, int userId, QString username, QString content,
+                    int replyToUserId, QString replyToUsername, QString createdAt);
 };
 #endif // SENDDATA_H

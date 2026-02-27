@@ -200,4 +200,80 @@ signals:
     void ingroupsendfile(int senderid,qint64 size,QString filename,QString suffix,int groupid);
 };
 
+// 朋友圈相关类
+class PublishMomentResult:public MyBase{
+Q_OBJECT
+public:
+    PublishMomentResult(QString mark,QObject *parent=nullptr);
+    void manage(const QJsonObject &json,QString type)override;
+    void mysetid(int m_id)override;
+    ~PublishMomentResult();
+
+signals:
+    void publishMomentResult(bool success, int momentId);
+};
+
+class MomentData:public MyBase{
+Q_OBJECT
+public:
+    MomentData(QString mark,QObject *parent=nullptr);
+    void manage(const QJsonObject &json,QString type)override;
+    void mysetid(int m_id)override;
+    ~MomentData();
+
+signals:
+    void momentData(int momentId, int userId, QString username, QString userIcon,
+                   QString content, int imageCount, int likeCount, int commentCount,
+                   QString createdAt, bool isLiked);
+};
+
+class LikeMomentResult:public MyBase{
+Q_OBJECT
+public:
+    LikeMomentResult(QString mark,QObject *parent=nullptr);
+    void manage(const QJsonObject &json,QString type)override;
+    void mysetid(int m_id)override;
+    ~LikeMomentResult();
+
+signals:
+    void likeMomentResult(bool success, int momentId, int likeCount, bool isLiked);
+};
+
+class DeleteMomentResult:public MyBase{
+Q_OBJECT
+public:
+    DeleteMomentResult(QString mark,QObject *parent=nullptr);
+    void manage(const QJsonObject &json,QString type)override;
+    void mysetid(int m_id)override;
+    ~DeleteMomentResult();
+
+signals:
+    void deleteMomentResult(bool success, int momentId);
+};
+
+class CommentMomentResult:public MyBase{
+Q_OBJECT
+public:
+    CommentMomentResult(QString mark,QObject *parent=nullptr);
+    void manage(const QJsonObject &json,QString type)override;
+    void mysetid(int m_id)override;
+    ~CommentMomentResult();
+
+signals:
+    void commentMomentResult(bool success, int commentId, int momentId);
+};
+
+class CommentData:public MyBase{
+Q_OBJECT
+public:
+    CommentData(QString mark,QObject *parent=nullptr);
+    void manage(const QJsonObject &json,QString type)override;
+    void mysetid(int m_id)override;
+    ~CommentData();
+
+signals:
+    void commentData(int commentId, int userId, QString username, QString content,
+                    int replyToUserId, QString replyToUsername, QString createdAt);
+};
+
 #endif // MYBASE_H

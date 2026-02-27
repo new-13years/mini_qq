@@ -173,9 +173,23 @@ void Form::on_pushButton_3_clicked()
 
 void Form::on_pushButton_clicked()//点击登录
 {
+
     QString username=ui->lineEdit->text();
     QString password=ui->lineEdit_2->text();
     emit userlogon(username,password);
+    
+    // 设置 SendData 指针到 Home，用于朋友圈功能
+    home->setSendDataPtr(senddata);
+    
+    // 朋友圈相关信号连接
+    connect(home, &Home::publishMoment, senddata, &SendData::on_publishMoment);
+    connect(home, &Home::getMomentList, senddata, &SendData::on_getMomentList);
+    connect(home, &Home::likeMoment, senddata, &SendData::on_likeMoment);
+    connect(home, &Home::commentMoment, senddata, &SendData::on_commentMoment);
+    connect(home, &Home::deleteMoment, senddata, &SendData::on_deleteMoment);
+    connect(home, &Home::getComments, senddata, &SendData::on_getComments);
+    
+    // SendData 到 MomentsWidget 的反向连接会在 Home::on_pushButton_moments_clicked() 中建立
 }
 
 

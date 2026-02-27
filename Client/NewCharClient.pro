@@ -22,6 +22,8 @@ SOURCES += \
     isfriend.cpp \
     main.cpp \
     mainwindow.cpp \
+    momentitem.cpp \
+    momentswidget.cpp \
     mybase.cpp \
     myinformation.cpp \
     mysendfile.cpp \
@@ -44,6 +46,8 @@ HEADERS += \
     home.h \
     isfriend.h \
     mainwindow.h \
+    momentitem.h \
+    momentswidget.h \
     mybase.h \
     myinformation.h \
     mysendfile.h \
@@ -65,6 +69,8 @@ FORMS += \
     home.ui \
     isfriend.ui \
     mainwindow.ui \
+    momentitem.ui \
+    momentswidget.ui \
     myinformation.ui \
     mysendfile.ui \
     prompt.ui \
