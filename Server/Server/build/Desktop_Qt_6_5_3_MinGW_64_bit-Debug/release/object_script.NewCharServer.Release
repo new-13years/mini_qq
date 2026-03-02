@@ -1,0 +1,12 @@
+release/baseworker.o
+release/fileworker.o
+release/linksql.o
+release/main.o
+release/mainwindow.o
+release/msgworker.o
+release/mytcpserver.o
+release/moc_fileworker.o
+release/moc_linksql.o
+release/moc_mainwindow.o
+release/moc_msgworker.o
+release/moc_mytcpserver.o
